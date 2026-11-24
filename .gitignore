@@ -4,6 +4,9 @@ venv/
 __pycache__/
 *.pyc
 
+# Surowe dane IMGW (pobierane przez fetch_imgw.py; wersję ustala data/imgw_manifest.json)
+data/raw/
+
 # IDE i lokalne ustawienia
 .idea/
 .vscode/

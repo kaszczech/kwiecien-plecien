@@ -1,2 +1,4 @@
 # Python >= 3.11 (tomllib z biblioteki standardowej)
 openpyxl==3.1.5
+pandas==3.1.1
+numpy==2.5.5

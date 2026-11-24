@@ -146,9 +146,55 @@ wrażliwości, bez wybierania najlepszej bez korekty na wielokrotne testowanie.
 - Kalendarz juliański: część przysłów może pochodzić sprzed reformy gregoriańskiej (1582),
   więc daty mogą być przesunięte o ok. 10 dni (od 1700 r. o 11, od 1900 r. o 13). Narzędzie:
   parametr przesunięcia (rozdz. 3.10); zakres przesunięć do analizy – do ustalenia.
-- Wybór zbioru danych (kandydat: dane synoptyczne IMGW-PIB) i stacji.
 - Potwierdzenie kryterium „intensywne opady śniegu” w aktualnym dokumencie IMGW-PIB (rozdz. 6.2).
 - Czy zbiór danych zawiera wysokość świeżo spadłego śniegu, czy trzeba liczyć przyrost pokrywy.
+
+## 7. Dane meteorologiczne (2026-11-24)
+
+### 7.1 Źródło
+- IMGW-PIB, dane publiczne: dane dobowe ze stacji synoptycznych (`dobowe/synop`, pliki `s_d`
+  i `s_d_t`), https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/dane_meteorologiczne/
+- Zakres: **1966–2025** (60 lat; najwcześniejsze publiczne dane synop to 1966). Okres normy
+  1991–2020 mieści się w zakresie.
+- Rozważone i odrzucone jako źródło główne: E-OBS (siatka – wygładza pojedyncze dni), ECA&D
+  (dostęp do polskich stacji zależy od zgody IMGW), ERA5 (reanaliza, nie pomiar – ewentualnie
+  do kontroli), IMGW `klimat` (dłuższy, od 1951, ale bez części zmiennych i z obserwatorów
+  niezawodowych).
+- Licencja: na razie źródło podawane jako „IMGW-PIB” (decyzja autora); dokładne warunki
+  korzystania do sprawdzenia przed publikacją wyników.
+
+### 7.2 Jedna stacja = jedna analiza
+**Żadna stacja nie jest wykluczana.** Każda reguła jest oceniana **osobno dla każdej stacji** –
+jak prognoza dla regionu. Dzięki temu można zbadać regionalność: reguła może nie działać
+w skali kraju, a działać dobrze na konkretnej stacji. Uwaga na wielokrotne testowanie: przy
+~70 stacjach część wyników „dobrych” pojawi się przypadkiem – ocena regionalności musi to
+uwzględniać (korekta istotności, spójność przestrzenna sąsiednich stacji).
+
+### 7.3 Przechowywanie
+Surowe pliki zip – `data/raw/imgw/` (poza repozytorium, `.gitignore`). Do repozytorium trafia
+skrypt pobierania i manifest (adres, rozmiar, SHA-256, data modyfikacji na serwerze, data
+pobrania). IMGW poprawia dane i podmienia pliki (`lista_zmian.txt`), więc manifest pozwala
+stwierdzić, na jakiej wersji danych powstały wyniki.
+
+### 7.4 Homogeniczność
+Do zbadania dla każdej stacji: zmiany kodu i nazwy stacji, przeniesienia (metadane IMGW,
+`Opis.txt`), różnice między plikami (`s_d` / `s_d_t`, paczki 5-letnie / roczne, zmiany formatu),
+luki i nagłe skoki w seriach. Wyniki – rozdz. 8.
+
+## 8. Homogeniczność – wyniki (2026-11-24)
+
+Pełny raport: `HOMOGENICZNOSC.md` (skrypt `homogenicznosc.py`, wyniki `data/homogenicznosc/`).
+Skrót:
+- pliki technicznie spójne; zmiana zapisu „brak zjawiska” od 2024 r. obsłużona w `imgw.py`;
+- nazwy stacji w plikach nie pokazują przeniesień; udokumentowane przeniesienia: Elbląg 2013,
+  Resko 2014/15, Kołobrzeg 2018;
+- skoki temperatury na większości stacji, ale prawie wszystkie małe (mediana 0,15 °C);
+  duże w Tśr tylko Elbląg 2013 i Płock 1978; wiatr mocno niejednorodny;
+- zachmurzenie i wiatr publicznie tylko do VI 2024, zachmurzenie zanika od ok. 2014 r.
+  (automatyzacja);
+- Tśr z pliku `s_d` (`STD`) jest zmienną podstawową (pełny zakres do 2025 r.).
+Sposób uwzględnienia skoków w analizie – propozycja w `HOMOGENICZNOSC.md` rozdz. 8,
+**do decyzji autora**.
 
 ## 6. Decyzje z przeglądu pilotażu (2026-11-24)
 
