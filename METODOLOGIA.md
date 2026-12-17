@@ -90,9 +90,15 @@ Jeśli okno przewidywania wypadałoby przed oknem warunku (np. Wielkanoc przed 2
 w raporcie (`rules.py`).
 
 ### 3.10 Przesunięcie terminów (parametr, 2026-11-24)
-Przysłowia bywały używane dzień czy dwa przed lub po święcie, a część może pochodzić z kalendarza
-juliańskiego (rozdz. 5). Dlatego przesunięcie terminów jest **parametrem analizy**
-(`rules.py --przesuniecie DNI`, zakres ±30 dni, domyślnie 0):
+Część przysłów może pochodzić z kalendarza juliańskiego (rozdz. 5), w którym święta wypadały
+10–13 dni później niż w gregoriańskim. Dlatego przesunięcie terminów jest **parametrem analizy**
+(`rules.py --przesuniecie DNI`, zakres ±30 dni, **domyślnie 0**). Decyzja autora (2026-12-17):
+analiza główna zawsze z przesunięciem 0; parametr używamy tylko w razie potrzeby, przede wszystkim
+do hipotezy juliańskiej. „Dzień czy dwa przed/po święcie” obsługuje **tolerancja** (3.11), nie
+przesunięcie – tolerancja poszerza tylko dzień warunku, a przesunięcie przenosi całe przysłowie
+(warunek i przewidywanie). Zakres ±30 to tylko górna granica bezpieczeństwa (dalej zmieniałaby się
+pora roku); przesunięcia ponad ±13 dni mogą służyć jako kontrola, czy trafność zależy od dnia święta,
+czy tylko od pory roku.
 - przesuwane są **wszystkie terminy z kalendarza** (`kalendarz.toml`: święta stałe i ruchome),
   w warunku i w przewidywaniu o tyle samo – zachowany jest odstęp między nimi;
 - **nie** są przesuwane granice miesięcy i pór roku („MM-DD”, „MM-koniec”, „koniec_pory_roku”):
