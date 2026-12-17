@@ -71,8 +71,10 @@ klimatologiczne IMGW (dzień mroźny, przymrozek, dzień z opadem, pokrywa śnie
 
 ### 3.7 Norma klimatyczna i anomalie
 - Okres normy: 1991–2020 (standard WMO).
-- Anomalie w trzech klasach (tercyle): poniżej normy / w normie / powyżej normy. Każda klasa
-  zdarza się w 1/3 przypadków, co daje punkt odniesienia (zgadywanie = 33%).
+- Anomalie w trzech klasach (tercyle): poniżej normy / w normie / powyżej normy. W okresie normy
+  każda klasa zdarza się w ok. 1/3 przypadków. Właściwy punkt odniesienia w ocenie reguł to jednak
+  częstość zjawiska w latach bez warunku albo w dniach sąsiednich, liczona na tych samych danych
+  (rozdz. 9), a nie stałe 33%.
 - Norma dobowa = **wygładzona krzywa sezonowa** (np. kilka harmonicznych), a nie surowa średnia
   z danego dnia kalendarzowego. Powód: przysłowia typu „dzień” twierdzą, że konkretne dni są
   nietypowe (zimni ogrodnicy). Gdyby norma była liczona osobno dla 12 V, ewentualny chłodny
@@ -131,9 +133,9 @@ Nie zawsze wiadomo, czy przysłowie mówi dokładnie o dniu święta, czy o „o
 - lata, w których okno przewidywania zaczyna się w oknie warunku z tolerancją lub przed nim,
   są pomijane (3.9). (Zwiastowanie to reguła „jaki X, taki Y”, więc tolerancja go nie zmienia.)
 
-Wpływ na ocenę: szerszy warunek jest spełniony w większej liczbie lat, ale nie zmienia
-częstości przewidywanego zjawiska, z którą porównujemy wynik – nie zawyża więc trafności sam
-z siebie. Jak przy przesunięciu: wynik główny dla tolerancji 0, inne wartości jako profil
+Wpływ na ocenę: szerszy warunek jest spełniony w większej liczbie lat. Miara (9.3) porównuje
+lata z warunkiem i bez niego, więc samo poszerzenie okna nie zawyża wyniku. Zawyżałby go dopiero
+wybór tej tolerancji, przy której wynik wychodzi najlepiej. Jak przy przesunięciu: wynik główny dla tolerancji 0, inne wartości jako profil
 wrażliwości, bez wybierania najlepszej bez korekty na wielokrotne testowanie.
 
 ## 4. Implementacja reguł
@@ -253,3 +255,150 @@ Próg wzięty ze standardu zewnętrznego, a nie dobrany do danych. Analiza wraż
 Rozważano usunięcie reguły jako trudnej do sprawdzenia. Decyzja: zostaje w obecnej formie
 (rozdz. 3.8) – jednorazowy test, czy zmienność temperatury z dnia na dzień (|ΔTśr|) jest w kwietniu
 największa ze wszystkich miesięcy. Nie daje prognoz na konkretne dni.
+
+## 9. Plan oceny reguł – zapisany przed analizą (2026-12-17)
+
+**Status: wersja 1, do akceptacji autora.** Plan powstał, **zanim** policzono jakikolwiek wynik
+reguły. Wersję planu wyznacza commit git. Zmiana planu po zobaczeniu wyników jest dozwolona tylko
+z wpisem „zmiana po wynikach” (data, powód) w tym rozdziale. Wtedy raportujemy wynik według obu
+wersji. Ten sam zakaz dotyczy reguł: reguły nie poprawiamy po zobaczeniu jej wyniku. Dlatego
+autor przegląda pozostałe reguły pilotażu przed uruchomieniem oceny (9.10).
+
+### 9.1 Pytania
+Dla każdej reguły osobno:
+- **P1 (główne): czy przysłowie się sprawdza**, czyli czy mówi o pogodzie więcej niż sam klimat.
+- **P2 (opisowo): jak często jest dosłownie prawdziwe**, np. w ilu latach po odwilży na Barbarę
+  Boże Narodzenie było mroźne. Wysoka trafność dosłowna może wynikać z samego klimatu (w grudniu
+  mróz jest częsty), więc nie jest miarą jakości przysłowia i nie wpływa na werdykt.
+- **P3 (dodatkowe): czy dzień święta jest wyjątkowy**, czyli czy ten sam test z innymi dniami
+  (sąsiednimi, ±30 dni) daje podobny wynik. Odróżnia to przysłowie o konkretnym dniu od ogólnej
+  prawidłowości pory roku albo zwykłej trwałości pogody przez kilka tygodni.
+
+### 9.2 Jednostka obserwacji: rok
+- Obserwacją jest **rok na danej stacji**, nie dzień. Dni jednego okna (np. 90 dni zimy) są od
+  siebie silnie zależne. Liczenie ich jako niezależnych prób dawałoby sztucznie małe p.
+- Zgodnie z 3.2 przewidywanie dotyczy każdego dnia okna. W każdym roku liczymy więc
+  **f = udział dni okna, w których przewidywanie się sprawdziło** (0–1; dla okna jednodniowego
+  0 lub 1). Testy idą po latach.
+- Lata: wszystkie 1966–2025, w których oba okna mieszczą się w danych (zimy: 1966/67–2024/25).
+  Rok jest pomijany dla danej reguły, gdy brakuje wartości w oknie warunku albo brakuje ponad 10%
+  dni okna przewidywania. Liczbę użytych lat raportujemy przy każdym wyniku.
+- Stacje: 44 stacje analizy głównej (7.5).
+
+### 9.3 Reguły warunkowe („jeśli A, to B”)
+- **Miara: D = średnie f w latach, w których warunek był spełniony, minus średnie f w pozostałych
+  latach.** D > 0 oznacza, że przysłowie ma rację, bo warunek zwiększa szansę przewidywanej
+  pogody. Punkt odniesienia to lata bez warunku z tej samej stacji, czyli klimat liczony na tych
+  samych danych.
+- **Reguły „jaki X, taki Y”** (grupa, np. Katarzyna, Zwiastowanie):
+  - dla każdej zmiennej grupy wyznaczamy klasę w dniu warunku i w każdym dniu okna przewidywania;
+  - f = udział dni okna z tą samą klasą co dzień warunku;
+  - miara = średnie f minus zgodność oczekiwana przy braku związku, liczona z częstości klas
+    (jak w kappa Cohena);
+  - wynik główny = średnia z dostępnych zmiennych grupy; każda zmienna osobno raportujemy
+    dodatkowo.
+- **Klasy zmiennych w regułach „jaki X, taki Y”:**
+  - temperatura: tercyle anomalii;
+  - zachmurzenie: tercyle anomalii, tylko lata z danymi (zanika od ok. 2014 r., rozdz. 8);
+  - opad dobowy: **dwie klasy, dzień suchy (< 0,1 mm) i dzień z opadem**. Tercyle opadu
+    dobowego nie istnieją, bo w ponad 1/3 dni opad wynosi 0.
+- **Istotność: test permutacyjny.** Stan warunku przetasowujemy między latami (10 000 razy)
+  **wewnątrz dekad** (1966–75, 1976–85, …, 2016–25). Tasowanie wewnątrz dekad zachowuje trend
+  klimatyczny. Gdy i warunek, i przewidywanie zmieniają się razem z ociepleniem (np. odwilż na
+  Barbarę i w Boże Narodzenie jest częstsza po 2000 r.), sam trend nie tworzy wtedy fałszywego
+  związku. To konieczne dla zjawisk progowych (dzień mroźny, Tśr > 0 °C), których nie liczymy
+  względem trendu tak jak anomalii.
+- **Test dwustronny, α = 0,05.** Wynik przeciwny do przysłowia też jest wynikiem.
+
+### 9.4 Reguły „dzień” (bez warunku)
+Przysłowie twierdzi, że w danym terminie zjawisko jest częstsze, niż zwykle bywa o tej porze roku.
+- **Miara:** udział lat ze zjawiskiem w terminie przysłowia minus częstość odniesienia p₀.
+- **p₀** to częstość zjawiska w oknach tej samej długości z okresu odniesienia, na tej samej
+  stacji i w tych samych latach. Okresem odniesienia jest ±30 dni wokół terminu, bez samego
+  terminu, chyba że słownik definiuje własny okres odniesienia. Tak jest dla
+  `zalamanie_temperatury` (zimni ogrodnicy, 6.1), gdzie są to okna 4-dniowe w IV–VI.
+- **Istotność:** dwustronny test dwumianowy (k lat ze zjawiskiem z n lat, wobec p₀). Niepewność
+  samego p₀ jest pomijalna, bo p₀ pochodzi z kilkudziesięciu okien w każdym z ok. 60 lat.
+- **Zjawiska rzadkie** (np. Dorota: ≥ 15 cm świeżego śniegu w ciągu doby) mają bardzo małą moc
+  testu na pojedynczej stacji. Wtedy rozstrzyga głównie wynik krajowy (9.6) i ocena mocy (9.8).
+
+### 9.5 Reguły „od dnia” i twierdzenia o klimacie
+- **„Od dnia” (Grzegorz) – propozycja, do decyzji autora przy przeglądzie tej reguły.**
+  - Dosłowna wersja reguły („każdy dzień 12 III – 31 V ma Tśr > 0 °C”) jest testem samego
+    klimatu: wiosną cieplej, więc „po” dniu zawsze wypada lepiej niż „przed”.
+  - Proponujemy więc test **terminu przejścia**. W każdym roku wyznaczamy dzień trwałego przejścia
+    Tśr przez 0 °C: pierwszy dzień, od którego 5-dniowa średnia krocząca nie spada już do 0 °C
+    lub niżej aż do 31 V. To standardowy początek przedwiośnia termicznego.
+  - Miara: mediana odstępu tego dnia od 12 III, z 95% przedziałem ufności (bootstrap po latach).
+  - **Potwierdzone**, jeśli cały przedział mieści się w ±7 dniach od 12 III (test równoważności).
+    **Obalone**, jeśli cały przedział leży poza ±7 dniami.
+  - Margines ±7 dni wybrano z góry: odpowiada maksymalnej tolerancji (3.11).
+  - Dosłowny udział dni z Tśr > 0 °C raportujemy jako P2.
+- **Twierdzenia o klimacie (kwiecień plecień, 3.8, 6.3):**
+  - miara: średnie |ΔTśr| w każdym miesiącu, na każdej stacji;
+  - niepewność: bootstrap po latach, w którym liczymy, jak często kwiecień ma największą
+    wartość;
+  - **potwierdzone**, gdy kwiecień jest największy w ≥ 95% prób; **obalone**, gdy w ≤ 5% prób.
+
+### 9.6 Cała Polska, regiony i wiele testów
+- **Wynik krajowy reguły** to średnia miary z 44 stacji.
+  - Istotność liczymy, permutując lub losując lata **wspólnie dla wszystkich stacji** (ta sama
+    permutacja lub próba bootstrap lat na każdej stacji).
+  - Zachowuje to zależność między stacjami: łagodna zima jest łagodna w całym kraju.
+    Traktowanie 44 stacji jako niezależnych prób zawyżałoby istotność.
+- **Korekta na wiele testów** metodą Benjaminiego–Hochberga (FDR 5%):
+  - wyniki krajowe: jedna korekta dla wszystkich reguł razem;
+  - wyniki stacyjne: osobna korekta dla każdej reguły, na 44 stacjach.
+- **Wynik regionalny** („nie działa w kraju, ale działa w regionie”) wymaga łącznie:
+  - istotności po korekcie na co najmniej jednej stacji;
+  - tego samego kierunku na co najmniej 2 z 3 najbliższych stacji z analizy;
+  - tego samego kierunku w obu połowach okresu (1966–1995 i 1996–2025).
+  Pojedyncza istotna stacja bez potwierdzenia u sąsiadów jest traktowana jako prawdopodobny
+  przypadek (przy 44 stacjach kilka „dobrych” wyników pojawi się losowo).
+
+### 9.7 Werdykt
+Każda reguła dostaje jeden werdykt:
+- **potwierdzona**: wynik krajowy istotny po korekcie, w kierunku przysłowia;
+- **odwrotna**: wynik krajowy istotny po korekcie, w kierunku przeciwnym;
+- **regionalna**: wynik krajowy nieistotny, ale spełnione kryteria regionalne z 9.6;
+- **brak dowodów**: nic z powyższych.
+  - Raportujemy 95% przedział ufności miary, więc widać, jak duże efekty dane wykluczają
+    (np. „efekt większy niż +10 punktów procentowych wykluczony”).
+  - „Brak dowodów” nie znaczy „przysłowie fałszywe”, bo przy ok. 60 latach słabe efekty są
+    niewykrywalne.
+- Reguły „od dnia” i twierdzenia o klimacie dostają werdykt według kryteriów z 9.5:
+  potwierdzona, obalona albo nierozstrzygnięta.
+
+Przy każdym werdykcie raportujemy też: liczbę lat, wielkość efektu z przedziałem ufności,
+trafność dosłowną (P2) i miejsce dnia święta wśród dni sąsiednich (P3).
+
+### 9.8 Moc testu
+- Przed uruchomieniem na prawdziwych danych liczymy symulacyjnie dla każdej reguły **najmniejszy
+  wykrywalny efekt** (moc 80%, α = 0,05). Symulacja używa rzeczywistej liczby lat i rzeczywistej
+  częstości warunku lub zjawiska.
+- Reguły, dla których ten efekt jest bardzo duży, oznaczamy w raporcie jako „test słaby”.
+  Werdykt „brak dowodów” znaczy dla nich niewiele.
+
+### 9.9 Analizy wrażliwości
+Analizy wrażliwości raportujemy obok wyniku głównego. Nie zmieniają werdyktu.
+- tolerancja okna warunku (3.11) i profil przesunięć (3.10);
+- próg 10 cm zamiast 15 cm (Dorota, 6.2);
+- wyniki bez lat ±2 wokół dużych skoków Tmax, Tmin, opadu i pokrywy na stacjach wybranych (7.5);
+- tylko okres normy 1991–2020;
+- przymrozek w dniach zimnych ogrodników (opisowo, 6.1).
+
+### 9.10 Kolejność prac i kontrole
+1. Akceptacja tego planu przez autora.
+2. Przegląd pozostałych reguł pilotażu przez autora: Barbara ×2, Katarzyna, Michał,
+   październik, Zwiastowanie, Grzegorz (w tym propozycja z 9.5).
+3. Norma klimatyczna i anomalie (3.7): wygładzona krzywa sezonowa, usunięcie trendu, tercyle.
+   Szczegóły ustalamy bez liczenia wyników reguł.
+4. **Walidacja kodu na danych syntetycznych**, tak jak przy SNHT: wstrzyknięty znany efekt musi
+   zostać wykryty, a dane bez efektu mają dawać ok. 5% fałszywych alarmów.
+5. Ocena mocy (9.8).
+6. Dopiero wtedy ocena reguł na prawdziwych danych.
+
+Do ustalenia przed krokiem 6: **doba obserwacyjna IMGW**, czyli czy opad i pokrywa śnieżna
+z datą D dotyczą dnia D, czy np. okresu od rana D do rana D+1. Pobrana dokumentacja (`Opis.txt`,
+`s_d_format.txt`) tego nie podaje. Od tego zależy, który wiersz danych odpowiada dniu święta
+(np. Dorota).

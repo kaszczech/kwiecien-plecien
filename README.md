@@ -15,7 +15,8 @@ norma klimatyczna) są opisane w [METODOLOGIA.md](METODOLOGIA.md).
 | 2. Wybór i klasyfikacja przysłów pogodowych | gotowe (232, przejrzane) |
 | 3. Formalizacja reguł | pilotaż: 10 reguł / 22 przysłowia |
 | 4. Dane meteorologiczne (IMGW-PIB synop, 1966–2025) | pobrane, homogeniczność zbadana ([HOMOGENICZNOSC.md](HOMOGENICZNOSC.md)), wybrane 44 stacje |
-| 4a. Norma klimatyczna i anomalie | do zrobienia |
+| 4a. Plan oceny reguł (przed analizą) | zapisany, do akceptacji (METODOLOGIA rozdz. 9) |
+| 4b. Norma klimatyczna i anomalie | do zrobienia |
 | 5. Weryfikacja reguł | do zrobienia |
 
 ## Struktura
