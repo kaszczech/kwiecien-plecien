@@ -103,21 +103,21 @@ wielkosc = "tsr"
 rodzaj = "zmiana_wzgledem_poprzedzajacych"
 dni_odniesienia = 7
 klasa = "ponizej"
-uzasadnienie = "Załamanie pogody = wyraźne ochłodzenie względem tygodnia poprzedzającego. Miara: średnia anomalia Tśr (względem wygładzonej normy sezonowej) w oknie minus średnia anomalia z 7 dni przed oknem. 'Wyraźne' = dolny tercyl rozkładu tej samej różnicy dla wszystkich okien tej samej długości w IV–VI okresu normy. Dzięki temu losowe okno spełnia warunek w ok. 1/3 przypadków, a przysłowie twierdzi, że konkretne dni robią to częściej."
+uzasadnienie = "Załamanie pogody = wyraźne ochłodzenie względem tygodnia poprzedzającego. Miara: średnia anomalia Tśr (względem wygładzonej normy sezonowej) w oknie minus średnia anomalia z 7 dni przed oknem. 'Wyraźne' = dolny tercyl rozkładu tej samej różnicy dla wszystkich okien tej samej długości w IV–VI w 10 sąsiednich latach (norma ruchoma, METODOLOGIA 3.7). Dzięki temu losowe okno spełnia warunek w ok. 1/3 przypadków, a przysłowie twierdzi, że konkretne dni robią to częściej."
 
 [zjawisko.temp_powyzej_normy]
 zmienna = "temperatura"
 wielkosc = "tsr"
 rodzaj = "anomalia"
 klasa = "powyzej"
-uzasadnienie = "Górny tercyl rozkładu Tśr względem normy (1991–2020, z poprawką na trend)."
+uzasadnienie = "Górny tercyl anomalii Tśr względem normy ruchomej (10 sąsiednich lat, METODOLOGIA 3.7)."
 
 [zjawisko.temp_ponizej_normy]
 zmienna = "temperatura"
 wielkosc = "tsr"
 rodzaj = "anomalia"
 klasa = "ponizej"
-uzasadnienie = "Dolny tercyl rozkładu Tśr względem normy (1991–2020, z poprawką na trend)."
+uzasadnienie = "Dolny tercyl anomalii Tśr względem normy ruchomej (10 sąsiednich lat, METODOLOGIA 3.7)."
 
 [zjawisko.kwiecien_zmienniejszy]
 zmienna = "temperatura"
