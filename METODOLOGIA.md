@@ -170,11 +170,13 @@ wrażliwości, bez wybierania najlepszej bez korekty na wielokrotne testowanie.
   korzystania do sprawdzenia przed publikacją wyników.
 
 ### 7.2 Jedna stacja = jedna analiza
-**Żadna stacja nie jest wykluczana.** Każda reguła jest oceniana **osobno dla każdej stacji** –
+Każda reguła jest oceniana **osobno dla każdej stacji** –
 jak prognoza dla regionu. Dzięki temu można zbadać regionalność: reguła może nie działać
 w skali kraju, a działać dobrze na konkretnej stacji. Uwaga na wielokrotne testowanie: przy
 ~70 stacjach część wyników „dobrych” pojawi się przypadkiem – ocena regionalności musi to
-uwzględniać (korekta istotności, spójność przestrzenna sąsiednich stacji).
+uwzględniać (korekta istotności, spójność przestrzenna sąsiednich stacji). Pierwotnie (2026-11-24)
+zakładano analizę wszystkich stacji; po badaniu homogeniczności analiza główna obejmuje
+wybrane stacje (7.5).
 
 ### 7.3 Przechowywanie
 Surowe pliki zip – `data/raw/imgw/` (poza repozytorium, `.gitignore`). Do repozytorium trafia
@@ -186,6 +188,26 @@ stwierdzić, na jakiej wersji danych powstały wyniki.
 Do zbadania dla każdej stacji: zmiany kodu i nazwy stacji, przeniesienia (metadane IMGW,
 `Opis.txt`), różnice między plikami (`s_d` / `s_d_t`, paczki 5-letnie / roczne, zmiany formatu),
 luki i nagłe skoki w seriach. Wyniki – rozdz. 8.
+
+### 7.5 Wybór stacji do analizy głównej (decyzja autora, 2026-12-17)
+Na razie analizujemy tylko stacje o pełnej, jednorodnej serii w zwykłych warunkach
+(`wybor_stacji.py` → `data/stacje_wybor.csv`, każda stacja z decyzją i powodem). Stacja odpada, gdy:
+1. **nie ma pełnego okresu** 1966-01-01 – 2025-12-31; dopuszczalne są tylko 2 brakujące dni
+   (awaria całej sieci 23–24 X 2024). Odpadają m.in. Częstochowa, Zamość, Mikołajki, Koło,
+   Gdańsk-Świbno, Krosno, Kozienice, Piła i stacje zamknięte przed 2025 r.;
+2. **była przeniesiona wg IMGW**: Elbląg (2013), Kołobrzeg (2018), Resko (2014/15);
+3. **ma duży skok średniej temperatury** (Tśr ≥ 0,5 °C w SNHT) – prawdopodobne
+   nieudokumentowane przeniesienie: Płock (1978);
+4. **jest stacją szczytową**: Kasprowy Wierch, Śnieżka. Zakopane i stacje pogórza zostają.
+
+Stacje nadmorskie (Świnoujście, Ustka, Łeba, Hel) **zostają** – autor rozważał ich wyłączenie,
+ale zdecydował je zachować. Wynik: **44 z 67 stacji**.
+
+Zostające zastrzeżenia (`test_snht.csv`): duże skoki Tmax lub Tmin na stacjach wybranych
+(Lesko, Lublin, Racibórz, Terespol – Tmax 1973–81; Wrocław, Łódź – Tmin 2010/2015), skoki
+w opadzie i dniach z pokrywą śnieżną, niepełna pokrywa śnieżna na części stacji (np. Lębork 73%
+dni). Reguły korzystające z tych zmiennych wymagają analizy wrażliwości. Stacje odrzucone mogą
+wrócić w analizie uzupełniającej (np. odcinki przed/po przeniesieniu).
 
 ## 8. Homogeniczność – wyniki (2026-11-24)
 
@@ -199,8 +221,9 @@ Skrót:
 - zachmurzenie i wiatr publicznie tylko do VI 2024, zachmurzenie zanika od ok. 2014 r.
   (automatyzacja);
 - Tśr z pliku `s_d` (`STD`) jest zmienną podstawową (pełny zakres do 2025 r.).
-Sposób uwzględnienia skoków w analizie – propozycja w `HOMOGENICZNOSC.md` rozdz. 8,
-**do decyzji autora**.
+Sposób uwzględnienia skoków: stacje z przeniesieniem lub dużym skokiem Tśr są wyłączone
+z analizy głównej (7.5). Postępowanie z pozostałymi skokami (Tmax/Tmin, opad, pokrywa) –
+propozycja w `HOMOGENICZNOSC.md` rozdz. 8, **do decyzji autora**.
 
 ## 6. Decyzje z przeglądu pilotażu (2026-11-24)
 

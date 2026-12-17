@@ -14,7 +14,7 @@ norma klimatyczna) są opisane w [METODOLOGIA.md](METODOLOGIA.md).
 | 1. Pobranie przysłów z Wikisłownika | gotowe (1064 hasła) |
 | 2. Wybór i klasyfikacja przysłów pogodowych | gotowe (232, przejrzane) |
 | 3. Formalizacja reguł | pilotaż: 10 reguł / 22 przysłowia |
-| 4. Dane meteorologiczne (IMGW-PIB synop, 1966–2025) | pobrane, homogeniczność zbadana ([HOMOGENICZNOSC.md](HOMOGENICZNOSC.md)) |
+| 4. Dane meteorologiczne (IMGW-PIB synop, 1966–2025) | pobrane, homogeniczność zbadana ([HOMOGENICZNOSC.md](HOMOGENICZNOSC.md)), wybrane 44 stacje |
 | 4a. Norma klimatyczna i anomalie | do zrobienia |
 | 5. Weryfikacja reguł | do zrobienia |
 
@@ -31,6 +31,7 @@ reguly/reguly.toml           reguły
 fetch_imgw.py                pobiera dane dobowe synop IMGW-PIB do data/raw/imgw/ (poza repo)
 imgw.py                      wczytywanie danych IMGW (statusy, zmiany formatu)
 homogenicznosc.py            badanie homogeniczności → data/homogenicznosc/
+wybor_stacji.py              wybór stacji do analizy głównej → data/stacje_wybor.csv
 data/                        pobrane dane, wyniki klasyfikacji, arkusze przeglądu,
                              imgw_manifest.json (wersja danych IMGW: adresy, SHA-256, daty)
 ```
@@ -55,7 +56,7 @@ Pełne odtworzenie od zera (kolejno): `fetch_proverbs.py` → `select_weather_pr
 który mógł się zmienić od daty zapisanej w `data/pobranie_meta.json`.
 
 Dane meteorologiczne: `python fetch_imgw.py` (ok. 54 MB, kilkanaście minut), potem
-`python homogenicznosc.py`. Wersję danych użytą w analizie zapisuje `data/imgw_manifest.json`.
+`python homogenicznosc.py` i `python wybor_stacji.py`. Wersję danych użytą w analizie zapisuje `data/imgw_manifest.json`.
 
 ## Licencja danych
 
