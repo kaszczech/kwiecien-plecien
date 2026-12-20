@@ -5,7 +5,8 @@ Projekt zamienia przysłowia na formalne, sprawdzalne reguły i porównuje je z 
 z ostatnich dziesięcioleci.
 
 Wszystkie decyzje metodologiczne (klasyfikacja, interpretacja ludowych określeń, okna czasowe,
-norma klimatyczna) są opisane w [METODOLOGIA.md](METODOLOGIA.md).
+norma klimatyczna) są opisane w [METODOLOGIA.md](METODOLOGIA.md). Aktualny stan prac, wyniki,
+otwarte decyzje i zasady współpracy: [CLAUDE.md](CLAUDE.md).
 
 ## Etapy
 
@@ -15,9 +16,10 @@ norma klimatyczna) są opisane w [METODOLOGIA.md](METODOLOGIA.md).
 | 2. Wybór i klasyfikacja przysłów pogodowych | gotowe (232, przejrzane) |
 | 3. Formalizacja reguł | pilotaż: 10 reguł / 22 przysłowia |
 | 4. Dane meteorologiczne (IMGW-PIB synop, 1966–2025) | pobrane, homogeniczność zbadana ([HOMOGENICZNOSC.md](HOMOGENICZNOSC.md)), wybrane 44 stacje |
-| 4a. Plan oceny reguł (przed analizą) | zapisany, do akceptacji (METODOLOGIA rozdz. 9) |
-| 4b. Norma klimatyczna i anomalie | do zrobienia |
-| 5. Weryfikacja reguł | do zrobienia |
+| 5. Norma ruchoma i anomalie | gotowe (METODOLOGIA 3.7) |
+| 6. Prosta skuteczność reguł | gotowe dla 10 reguł pilotażu ([data/skutecznosc/](data/skutecznosc), METODOLOGIA rozdz. 10) |
+| 7. Formalizacja pozostałych 156 przysłów | do zrobienia |
+| 8. Ocena statystyczna (czy to nie przypadek) | plan zapisany, odłożona (METODOLOGIA rozdz. 9) |
 
 ## Struktura
 
@@ -33,31 +35,54 @@ fetch_imgw.py                pobiera dane dobowe synop IMGW-PIB do data/raw/imgw
 imgw.py                      wczytywanie danych IMGW (statusy, zmiany formatu)
 homogenicznosc.py            badanie homogeniczności → data/homogenicznosc/
 wybor_stacji.py              wybór stacji do analizy głównej → data/stacje_wybor.csv
+skutecznosc.py               norma ruchoma, anomalie, prosta skuteczność → data/skutecznosc/
+testy/sprawdz_poznan.py      niezależne sprawdzenie wyników na jednej stacji
+CLAUDE.md                    stan prac, zasady, otwarte decyzje, pułapki
 data/                        pobrane dane, wyniki klasyfikacji, arkusze przeglądu,
                              imgw_manifest.json (wersja danych IMGW: adresy, SHA-256, daty)
 ```
 
-## Uruchomienie
+## Uruchomienie na nowym komputerze
+
+Potrzebne: git i Python 3.11 lub nowszy (używany: 3.12). Polecenia dla PowerShell:
 
 ```powershell
+git clone https://github.com/kaszczech/kwiecien-plecien.git
+cd kwiecien-plecien
 python -m venv venv
 .\venv\Scripts\python.exe -m pip install -r requirements.txt
-.\venv\Scripts\python.exe rules.py
+.\venv\Scripts\python.exe -X utf8 rules.py
+.\venv\Scripts\python.exe -X utf8 fetch_imgw.py
+.\venv\Scripts\python.exe -X utf8 testy\sprawdz_poznan.py
 ```
 
-Opcje `rules.py`:
+- `fetch_imgw.py` pobiera surowe dane IMGW do `data/raw/` (ok. 54 MB, kilkanaście minut). Nie ma ich
+  w repo, a bez nich nie działają `homogenicznosc.py`, `skutecznosc.py` i test. Pobieranie można
+  przerwać i wznowić.
+- `testy\sprawdz_poznan.py` potwierdza, że wszystko działa: każda reguła ma mieć `OK`.
+- Wyniki są w repo, więc do samego czytania nie trzeba niczego przeliczać.
+
+## Skrypty
+
+`rules.py` – walidacja reguł i arkusz przeglądu:
 - `--rok 2024`: konkretne daty okien każdej reguły w danym roku,
 - `--przesuniecie -2`: wszystkie terminy przysłów (święta) 2 dni wcześniej (zakres ±30),
   bez zmiany granic miesięcy i pór roku – patrz METODOLOGIA 3.10,
 - `--tolerancja-przed 0 --tolerancja-po 1`: warunek sprawdzany w dniu święta i dzień po nim;
   wystarczy, że pasuje którykolwiek dzień (zakres 0–7) – patrz METODOLOGIA 3.11.
 
-Pełne odtworzenie od zera (kolejno): `fetch_proverbs.py` → `select_weather_proverbs.py` →
-`export_review.py` → `rules.py`. Uwaga: `fetch_proverbs.py` pobiera aktualny stan Wikisłownika,
-który mógł się zmienić od daty zapisanej w `data/pobranie_meta.json`.
+`skutecznosc.py` – w ilu latach przysłowie się sprawdziło (pełny przebieg: kilka minut):
+- `--przesuniecie`, `--tolerancja-przed`, `--tolerancja-po`: jak wyżej; wyniki trafiają do osobnych plików,
+- `--stacje Poznań Zakopane`, `--reguly zimni_ogrodnicy`: tylko część (pliki `*_wybrane.csv`).
 
-Dane meteorologiczne: `python fetch_imgw.py` (ok. 54 MB, kilkanaście minut), potem
-`python homogenicznosc.py` i `python wybor_stacji.py`. Wersję danych użytą w analizie zapisuje `data/imgw_manifest.json`.
+Wyniki w `data/skutecznosc/`: `polska.csv` (reguła), `stacje.csv` (reguła × stacja), `lata.csv`
+(każdy rok z datami okien i wartościami, do ręcznego sprawdzenia).
+
+Pełne odtworzenie od zera (kolejno): `fetch_proverbs.py` → `select_weather_proverbs.py` →
+`export_review.py` → `rules.py` → `fetch_imgw.py` → `homogenicznosc.py` → `wybor_stacji.py` →
+`skutecznosc.py` → `testy/sprawdz_poznan.py`. Uwaga: `fetch_proverbs.py` pobiera aktualny stan
+Wikisłownika, który mógł się zmienić od daty zapisanej w `data/pobranie_meta.json`. Wersję danych
+IMGW użytą w analizie zapisuje `data/imgw_manifest.json`.
 
 ## Licencja danych
 

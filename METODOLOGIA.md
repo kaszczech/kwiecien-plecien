@@ -37,9 +37,10 @@ Wyjątek (decyzja autora, 2026-11-24): warianty opisujące **to samo zjawisko** 
 zakresem dni lub akcentem mogą zostać połączone, jeśli autor tak zdecyduje; decyzja jest wtedy
 zapisana w `uwagi` reguły i w rozdz. 6 (np. zimni ogrodnicy).
 
-### 3.2 Przewidywanie dotyczy każdego dnia okna
+### 3.2 Czego dotyczy przewidywanie: każdego dnia czy całego okresu
 Przewidywanie reguły to stwierdzenie o **każdym dniu** okna przewidywania, osobno dla każdej
 zmiennej (temperatura, opad, pokrywa śnieżna, wiatr, zachmurzenie, burza).
+
 Warunek obejmujący więcej niż jeden dzień (np. „październik ciepło trzyma”) jest oceniany na
 **wartości zagregowanej okna** (średnia / suma okresu względem normy tego okresu).
 
@@ -51,7 +52,7 @@ zimy powyżej normy” dawało trafienie bardzo rzadko nawet w zimach łagodnych
 w każdej zimie są dni chłodne – a przysłowie mówi o zimie, nie o każdym dniu. Sąsiednie lata
 wybierane są tylko spośród lat, w których cała zima mieści się w danych (zima 2025/26 wypada).
 Pozostałe przewidywania wielodniowe (Katarzyna – grudzień „taki” jak dzień; Grzegorz – dni od
-12 III) są na razie nadal oceniane dzień po dniu.
+12 III) są na razie nadal oceniane dzień po dniu. Jest to zmiana po wynikach – oba wyniki w 10.3.
 
 ### 3.3 Moc reguły
 `moc = 1 / liczba dni okna przewidywania` (liczy się okno, którego dotyczy przewidywanie,
@@ -169,7 +170,12 @@ wrażliwości, bez wybierania najlepszej bez korekty na wielokrotne testowanie.
   więc daty mogą być przesunięte o ok. 10 dni (od 1700 r. o 11, od 1900 r. o 13). Narzędzie:
   parametr przesunięcia (rozdz. 3.10); zakres przesunięć do analizy – do ustalenia.
 - Potwierdzenie kryterium „intensywne opady śniegu” w aktualnym dokumencie IMGW-PIB (rozdz. 6.2).
-- Czy zbiór danych zawiera wysokość świeżo spadłego śniegu, czy trzeba liczyć przyrost pokrywy.
+- Świeżo spadły śnieg: pliki dobowe synop nie mają takiej kolumny, więc liczymy przyrost pokrywy
+  (10.1). Do potwierdzenia zostaje doba obserwacyjna (9.10).
+- Katarzyna: czy grudzień „taki jak dzień św. Katarzyny” oceniać dzień po dniu (teraz), czy jako
+  cały miesiąc, tak jak zimę (3.2). Przy ocenie miesiąca trzeba ustalić klasę opadu: dzień ma dwie
+  klasy (suchy / z opadem), a miesiąc wymagałby porównania sumy opadu z innymi grudniami.
+- Grzegorz: propozycja testu terminu przejścia przez 0 °C (9.7).
 
 ## 7. Dane meteorologiczne (2026-11-24)
 
@@ -273,7 +279,10 @@ największa ze wszystkich miesięcy. Nie daje prognoz na konkretne dni.
 
 ## 9. Plan oceny reguł – zapisany przed analizą
 
-**Status: wersja 2 (2026-12-17), do akceptacji autora.**
+**Status: wersja 2 (2026-12-17), niezaakceptowana i odłożona.** Autor zdecydował, że najpierw ma
+powstać działające liczenie prostej skuteczności (rozdz. 10), a ocena statystyczna później.
+Skutek: wyniki prostej skuteczności poznaliśmy **przed** akceptacją planu. Plan powstał przed nimi
+(commit `fc0fff2`), ale każda jego dalsza zmiana jest już zmianą po wynikach i tak ją oznaczamy.
 
 Autor odrzucił wersję 1 (commit `a0fa513`) z trzech powodów:
 - była niezrozumiała;
@@ -416,3 +425,60 @@ Raportujemy je obok wyniku głównego. Nie zmieniają werdyktu.
   od rana D do rana D+1.
 - Pobrana dokumentacja (`Opis.txt`, `s_d_format.txt`) tego nie podaje.
 - Od tego zależy, który wiersz danych odpowiada dniu święta (np. Dorota).
+
+## 10. Prosta skuteczność (2026-12-17)
+
+Decyzja autora: najpierw najprostsza miara, bez statystyki – „na 40 lat zgadzało się 20, więc 50%”.
+Skrypt `skutecznosc.py`, wyniki `data/skutecznosc/`.
+
+### 10.1 Jak liczymy
+- Skuteczność = lata trafione / lata, w których warunek był spełniony (reguły bez warunku: wszystkie
+  lata). Osobno dla każdej z 44 stacji; „cała Polska” = suma po stacjach.
+- Przewidywanie na jeden dzień: trafione, gdy zjawisko wystąpiło tego dnia.
+- Przewidywanie „łagodna / mroźna zima”: średnia anomalia całej zimy w górnym / dolnym tercylu (3.2).
+- Pozostałe przewidywania na wiele dni (Katarzyna, Grzegorz): rok trafiony, gdy sprawdziło się
+  w ponad połowie dni okna.
+- „Jaki X, taki Y”: udział zgodnych dni liczony osobno dla temperatury, zachmurzenia i opadu,
+  potem średnia z dostępnych zmiennych; rok trafiony, gdy średnia > 0,5. Dla jednego dnia (Wielkanoc)
+  oznacza to zgodność większości zmiennych.
+- Zimni ogrodnicy: definicja z 6.1. Kwiecień: rok trafiony, gdy kwiecień ma największą średnią
+  zmianę Tśr z dnia na dzień spośród 12 miesięcy.
+- Świeży śnieg dnia D = pokrywa(D+1) − pokrywa(D); założenie, że pokrywa to obserwacja poranna.
+- Norma: 3 harmoniczne dopasowane do 10 sąsiednich lat; tercyle z dni ±15 (3.7). 29 II jest
+  traktowany jak 28 II.
+- Rok pomijamy, gdy brakuje danych warunku albo ponad 10% dni okna przewidywania, oraz gdy okno
+  wychodzi poza dane (zima 2025/26).
+
+### 10.2 Wyniki – cała Polska (44 stacje, przesunięcie 0, tolerancja 0)
+
+| Reguła | Lata ocenione | Trafione | Skuteczność |
+|---|---:|---:|---:|
+| Barbara po wodzie → Boże Narodzenie po lodzie | 1629 | 494 | 30,3% |
+| Barbara po lodzie → Boże Narodzenie po wodzie | 537 | 291 | 54,2% |
+| Katarzyna → cały grudzień taki | 2640 | 428 | 16,2% |
+| Deszcz na Michała → łagodna zima | 1090 | 355 | 32,6% |
+| Ciepły październik → mroźna zima | 981 | 377 | 38,4% |
+| Jakie Zwiastowanie, taka Wielkanoc | 2595 | 950 | 36,6% |
+| Dorota – śnieg ≥ 15 cm | 2570 | 6 | 0,2% |
+| Zimni ogrodnicy | 2639 | 965 | 36,6% |
+| Grzegorz – koniec zimy | 2640 | 2640 | 100% |
+| Kwiecień plecień | 2640 | 271 | 10,3% |
+
+**To nie jest ocena, czy przysłowie działa.** Skuteczności nie porównano jeszcze z tym, co daje sam
+klimat. Zjawiska tercylowe wypadają z definicji w ok. 1/3 lat, a 100% Grzegorza wynika z nadejścia
+wiosny. Lata są stacjo-latami, a stacje nie są od siebie niezależne. Na pojedynczych stacjach liczba
+lat bywa bardzo mała (Barbara po lodzie: od 3 do 22).
+
+### 10.3 Zmiany po wynikach
+- **2026-12-17, ocena zimy jako całości (3.2).** Pierwsza wersja: rok trafiony, gdy ponad połowa dni
+  zimy była w odpowiednim tercylu. Wynik: Michał 219/1090 = 20,1%, październik 189/981 = 19,3%.
+  Po zmianie: 32,6% i 38,4%. Powód: przysłowie mówi o zimie jako całości. Poziom przypadku też jest
+  inny (teraz ok. 1/3), więc wzrost nie oznacza, że przysłowia „działają lepiej”.
+
+### 10.4 Sprawdzenie
+- `testy/sprawdz_poznan.py` liczy wszystko od nowa na surowych danych Poznania, bez kodu
+  `skutecznosc.py`: wszystkie 10 reguł, 0 różnic rok po roku (2026-12-20). Test sprawdza poprawność
+  liczenia na jednej stacji, a nie słuszność przyjętych definicji.
+- Norma ruchoma w Poznaniu: klasy dzienne 34 / 34 / 32%, stabilne w dekadach; średnia anomalia
+  w dekadach od −0,17 do +0,15 °C (brak trendu). Średnie anomalie miesięcy sięgają ±0,32 °C
+  (np. VIII +0,31, IX −0,32), bo 3 harmoniczne nie oddają dokładnie przebiegu rocznego – do rozważenia.

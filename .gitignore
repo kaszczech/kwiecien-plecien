@@ -17,3 +17,6 @@ data/raw/
 
 # Przykładowy skrypt PyCharma (nie jest częścią projektu)
 main.py
+
+# Przebiegi częściowe skutecznosc.py (--stacje / --reguly)
+data/skutecznosc/*_wybrane.csv
