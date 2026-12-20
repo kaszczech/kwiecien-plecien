@@ -40,10 +40,18 @@ zapisana w `uwagi` reguły i w rozdz. 6 (np. zimni ogrodnicy).
 ### 3.2 Przewidywanie dotyczy każdego dnia okna
 Przewidywanie reguły to stwierdzenie o **każdym dniu** okna przewidywania, osobno dla każdej
 zmiennej (temperatura, opad, pokrywa śnieżna, wiatr, zachmurzenie, burza).
-„Łagodna zima” = każdy dzień XII–II ma temperaturę powyżej normy dla tego dnia.
-
 Warunek obejmujący więcej niż jeden dzień (np. „październik ciepło trzyma”) jest oceniany na
 **wartości zagregowanej okna** (średnia / suma okresu względem normy tego okresu).
+
+**Zmiana (decyzja autora, 2026-12-17): przewidywanie „cieplej / zimniej niż zwykle” na wiele dni
+dotyczy okresu jako całości, nie każdego dnia.** „Łagodna zima” = średnia anomalia temperatury
+XII–II w górnym tercylu średnich z tej samej pory w 10 sąsiednich latach; „mroźna zima” – w dolnym
+tercylu. Tak samo jak warunek okresu (akapit wyżej). Powód: pierwsze liczenie „ponad połowa dni
+zimy powyżej normy” dawało trafienie bardzo rzadko nawet w zimach łagodnych jako całość, bo
+w każdej zimie są dni chłodne – a przysłowie mówi o zimie, nie o każdym dniu. Sąsiednie lata
+wybierane są tylko spośród lat, w których cała zima mieści się w danych (zima 2025/26 wypada).
+Pozostałe przewidywania wielodniowe (Katarzyna – grudzień „taki” jak dzień; Grzegorz – dni od
+12 III) są na razie nadal oceniane dzień po dniu.
 
 ### 3.3 Moc reguły
 `moc = 1 / liczba dni okna przewidywania` (liczy się okno, którego dotyczy przewidywanie,
@@ -304,8 +312,8 @@ Przykład z **wymyślonymi liczbami**: „Barbara po wodzie, Boże Narodzenie po
 - **Jeden rok to jedna obserwacja.** Dni jednego roku nie są od siebie niezależne (pogoda trwa),
   więc nie liczymy ich jako osobnych prób.
 - **Reguły warunkowe:** liczymy tylko lata, w których warunek był spełniony.
-  - Trafność w roku = udział dni okna przewidywania, w których przewidywanie się sprawdziło
-    (np. 60 z 90 dni zimy powyżej normy = 0,67).
+  - Trafność w roku = udział dni okna przewidywania, w których przewidywanie się sprawdziło;
+    dla „łagodnej / mroźnej zimy” – 1 albo 0: czy zima jako całość była w odpowiednim tercylu (3.2).
   - Oczekiwanie = ten sam udział, średnio w 10 sąsiednich latach.
 - **„Jaki X, taki Y”** (Katarzyna, Zwiastowanie):
   - trafność = udział dni okna przewidywania w tej samej klasie co dzień warunku;
